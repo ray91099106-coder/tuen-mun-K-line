@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, MapPin, X } from 'lucide-react';
 import { STOPS } from './config/stops';
 import { useBusETA } from './hooks/useBusETA';
@@ -108,6 +108,29 @@ export default function App() {
     setIsShenzhenOpen(section === 'shenzhen');
     setIsHuanggangOpen(section === 'huanggang');
   }, []);
+
+  const wasNearbyHomeRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const isNearbyNow = Boolean(nearbyHomeSuggestion);
+    if (!isNearbyNow) {
+      wasNearbyHomeRef.current = false;
+      return;
+    }
+
+    if (!wasNearbyHomeRef.current) {
+      wasNearbyHomeRef.current = true;
+      if (!homeSuggestionDismissed && !activeTimerRoute && !activeKowloonTimerRoute) {
+        openOnlySection('home');
+      }
+    }
+  }, [
+    nearbyHomeSuggestion,
+    homeSuggestionDismissed,
+    activeTimerRoute,
+    activeKowloonTimerRoute,
+    openOnlySection,
+  ]);
 
   const handleTogglePinned = useCallback(() => {
     setIsPinnedOpen((prev) => {
