@@ -57,9 +57,25 @@ async function startServer() {
   });
 
   if (process.env.NODE_ENV !== "production") {
+    process.env.DISABLE_HMR = "true";
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false },
       appType: "spa",
+    });
+    app.get("/@vite/client", async (_req, res, next) => {
+      try {
+        const result = await vite.transformRequest("/@vite/client");
+        if (!result) return next();
+        const code = result.code
+          .replaceAll("await wsTransport.connect(handlers);", "return;")
+          .replace('throw new Error("send was called before connect");', "return;")
+          .replace("wsTransport.send(data);", "/* HMR WebSocket send disabled */")
+          .replace("await wsTransport.disconnect();", "/* HMR WebSocket disconnect disabled */");
+        res.setHeader("Content-Type", "application/javascript");
+        res.send(code);
+      } catch {
+        next();
+      }
     });
     app.use(vite.middlewares);
   } else {

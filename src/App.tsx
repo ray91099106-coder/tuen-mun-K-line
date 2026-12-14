@@ -14,6 +14,8 @@ import { HomeSection } from './components/sections/HomeSection';
 import { KowloonSection } from './components/sections/KowloonSection';
 import { ShenzhenSection } from './components/sections/ShenzhenSection';
 import { HuanggangSection } from './components/sections/HuanggangSection';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 const PINNED_STOPS = STOPS.filter((s) => s.category === 'pinned');
 const HOME_STOPS = STOPS.filter((s) => s.category === 'home');
@@ -403,6 +405,8 @@ export default function App() {
   return (
     <div translate="no" className="notranslate min-h-screen bg-[#15181d] text-[#eef2f6] font-sans p-3 sm:p-4 md:p-8">
       <div className="max-w-4xl mx-auto space-y-3.5 sm:space-y-5">
+        <PWAInstallButton />
+
         {error && (
           <div className="bg-rose-500/12 border border-rose-400/30 p-3.5 rounded-xl flex items-center gap-3 text-rose-200">
             <AlertCircle className="w-5 h-5 text-rose-300 shrink-0" />
@@ -458,6 +462,7 @@ export default function App() {
           <div key={id}>{renderSectionById(id)}</div>
         ))}
       </div>
+      <OfflineIndicator />
     </div>
   );
 }
